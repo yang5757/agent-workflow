@@ -42,7 +42,10 @@ def resources():
     data = {n: (BASE / n).read_bytes() for n in ("VERSION", "entry.md")}
     for folder in ("skills", "project"):
         for file in (BASE / folder).rglob("*"):
-            if file.is_file() and file.suffix in (".md", ".yaml"):
+            skill_asset = folder == "skills" and (file.parent.name, file.suffix) in {
+                ("scripts", ".py"), ("references", ".tsv"),
+            }
+            if file.is_file() and (skill_asset or file.suffix in (".md", ".yaml")):
                 data[file.relative_to(BASE).as_posix()] = file.read_bytes()
     return data
 
@@ -61,10 +64,14 @@ def payload():
         else:
             core[".agents/" + rel] = raw
     files = {**core, **seeds}
-    require(".agents/skills/dev-mode/SKILL.md" in core and ".agents/workflow.yaml" in seeds,
+    require(".agents/skills/poteto-mode/SKILL.md" in core
+            and ".agents/skills/dev-mode/SKILL.md" in core
+            and ".agents/workflow.yaml" in seeds,
             "工作流包缺少入口或配置")
     for rel, raw in files.items():
         text = raw.decode("utf-8")
+        if not rel.endswith(".md"):
+            continue
         if rel.endswith("/SKILL.md"):
             name = rel.split("/")[-2]
             require(re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name)
@@ -108,7 +115,7 @@ def read_lock(raw):
     files = data.get("files")
     require(isinstance(files, dict) and ENTRY in files, "安装清单缺少文件记录")
     for path, value in files.items():
-        require((path == ENTRY or path.startswith(".agents/skills/dev-"))
+        require((path == ENTRY or path.startswith((".agents/skills/dev-", ".agents/skills/poteto-mode/")))
                 and isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value),
                 f"安装清单异常: {path}")
     return data["version"], files

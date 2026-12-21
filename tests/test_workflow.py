@@ -40,7 +40,8 @@ class ProjectTests(unittest.TestCase):
 
     def test_idempotent_and_line_endings(self):
         self.call("init")
-        self.assertEqual(len(list(self.root.glob(".agents/skills/*/SKILL.md"))), 7)
+        self.assertEqual({p.parent.name for p in self.root.glob(".agents/skills/*/SKILL.md")},
+                         {p.parent.name for p in w.BASE.glob("skills/*/SKILL.md")})
         self.skill.write_bytes(self.skill.read_bytes().replace(b"\n", b"\r\n"))
         with patch.object(w, "replace_file", side_effect=AssertionError):
             for action in ("init", "check", "update"):
@@ -180,7 +181,7 @@ class ProjectTests(unittest.TestCase):
 
     def test_broken_reference_detected(self):
         resources = w.resources()
-        resources.pop("skills/dev-mode/playbooks/feature.md")
+        resources.pop("skills/poteto-mode/playbooks/feature.md")
         with patch.object(w, "resources", return_value=resources):
             with self.assertRaisesRegex(ValueError, "feature.md"):
                 self.call("init")

@@ -5,7 +5,7 @@ description: 复盘重复出现的错误、用户纠正或长期任务，决定�
 
 # 按证据沉淀经验
 
-查 [项目配置](../../workflow.yaml) 的 learning。off 跳过自动沉淀，propose 只提出候选，record 在获准写入且任务允许时更新项目记录。用户明确要求复盘时遵循本次范围。
+查 [项目配置](../../workflow.yaml) 的 memory.learning，兼容 workflow.learning。memory.enabled 为 false 或 learning 为 off 时跳过自动沉淀，propose 只提出候选，record 在获准写入且任务允许时更新项目记录。用户明确要求复盘时遵循本次范围。
 
 - 描述可复现的失败、造成误判的条件和已验证的改进。单次偏好不推广到其他项目，避免记录对话原文、凭据、客户数据或机器私有路径。
 - 有确定规则时优先建议类型约束、回归测试或检查脚本。需判断的经验查 [经验](../../memory/lessons.md) 去重，写入触发条件、做法和证据。架构取舍归入 [决策](../../memory/decisions.md)。

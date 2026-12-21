@@ -1,14 +1,56 @@
-# 项目可编辑。由 Agent 阅读，安装器不执行命令。留空表示从项目文件和 CI 核实。
-schema: 1
+# 项目偏好，由 Agent 读取。安装器不执行项目命令。缺省项见主控执行等级说明。
+schema: 2
 project:
   name: null
   stack: null
   reply_language: auto
+controller:
+  name: poteto-mode
+  enabled: true
+  mode: standard         # lite / standard / strict
+  entry: automatic       # automatic / manual
+routing:
+  complexity: auto       # auto / L0 ... L4，不能降低实际风险
+  fallback: dev-figure-it-out
+principles:
+  load_index: true
+  load_details: on_demand
+  explain_decisions: auto
+execution:
+  task_list: auto
+  require_skip_reason: true
+  phase_verification: true
+  max_stalled_iterations: 2
+delegation:
+  enabled: auto          # auto 或 false，须另有授权
+  max_workers: 3
+  max_depth: 1
+  isolate_writes: true
+review:
+  enabled: true
+  deslop: true
+  interrogate: auto
+  independent_review: preferred
+verification:
+  required: true
+  real_artifact: preferred
+  regression: auto
+context:
+  checkpoints: auto
+  handoff: true
+memory:
+  enabled: true
+  learning: propose      # propose / record / off
+audit:
+  enabled: auto          # auto / true / false
+  format: tsv
+permissions:
+  auto_commit: false
+  auto_push: false
+  auto_create_pr: false
+  auto_deploy: false
 workflow:
-  review: auto           # auto 或 thorough
-  test_first: auto       # auto 或 preferred
-  delegation: auto       # auto 或 off。仍受运行环境和用户授权限制
-  learning: propose      # propose、record 或 off。record 仅用于项目内持久经验
+  test_first: auto       # auto / preferred
 commands:
   setup: null
   start: null
