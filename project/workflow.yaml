@@ -1,0 +1,19 @@
+# 项目可编辑。由 Agent 阅读，安装器不执行命令。留空表示从项目文件和 CI 核实。
+schema: 1
+project:
+  name: null
+  stack: null
+  reply_language: auto
+workflow:
+  review: auto           # auto 或 thorough
+  test_first: auto       # auto 或 preferred
+  delegation: auto       # auto 或 off。仍受运行环境和用户授权限制
+  learning: propose      # propose、record 或 off。record 仅用于项目内持久经验
+commands:
+  setup: null
+  start: null
+  lint: null
+  typecheck: null
+  test: null
+  build: null
+  smoke: null
