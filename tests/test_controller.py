@@ -29,20 +29,39 @@ class ControllerTests(unittest.TestCase):
 
     def test_all_managed_resources_reachable_from_entry(self):
         _, managed, _ = w.payload()
-        queue = [w.ENTRY]
-        seen = set()
-        while queue:
-            path = queue.pop()
-            if path in seen or path not in managed:
-                continue
-            seen.add(path)
-            if path.endswith(".md"):
-                for link in re.findall(r"\]\(([^)]+)\)", managed[path].decode()):
-                    queue.append(posixpath.normpath(posixpath.join(posixpath.dirname(path), link)))
+
+        def reachable(start):
+            queue = [start]
+            seen = set()
+            while queue:
+                path = queue.pop()
+                if path in seen or path not in managed:
+                    continue
+                seen.add(path)
+                if path.endswith(".md"):
+                    for link in re.findall(r"\]\(([^)]+)\)", w.strip_fences(managed[path].decode())):
+                        if "://" not in link and not link.startswith("#"):
+                            queue.append(posixpath.normpath(
+                                posixpath.join(posixpath.dirname(path), link.split("#")[0])))
+            return seen
+
+        seen = reachable(w.ENTRY)
         compatibility = ".agents/skills/dev-mode/"
-        self.assertEqual(set(managed) - seen, {p for p in managed if p.startswith(compatibility)})
+        standalone = ".agents/skills/teach/"
+        self.assertEqual(
+            set(managed) - seen,
+            {p for p in managed if p.startswith((compatibility, standalone))},
+        )
         self.assertIn((BASE + "SKILL.md").encode(), managed[w.ENTRY])
         self.assertIn(b"../poteto-mode/SKILL.md", managed[compatibility + "SKILL.md"])
+        # teach is an independent explicit skill: not routed by entry or poteto-mode,
+        # while all of its own docs/scripts/assets remain reachable from its SKILL.md.
+        self.assertNotIn(b"teach", managed[w.ENTRY])
+        self.assertNotIn(b"teach", managed[BASE + "SKILL.md"])
+        self.assertNotIn(b"teach", managed[BASE + "references/task-routing.md"])
+        teach_files = {p for p in managed if p.startswith(standalone)}
+        teach_seen = reachable(standalone + "SKILL.md")
+        self.assertEqual(teach_files - teach_seen, {standalone + "agents/openai.yaml"})
 
     def test_routes_and_principles_have_no_orphans(self):
         _, managed, _ = w.payload()
@@ -104,11 +123,33 @@ class ControllerTests(unittest.TestCase):
             w.plan(self.root, "update")
 
     def test_broken_script_link_stops_packaging(self):
-        data = w.resources()
-        data.pop("skills/dev-audit/scripts/audit.py")
-        with patch.object(w, "resources", return_value=data):
-            with self.assertRaisesRegex(ValueError, "audit.py"):
-                build.build(self.root / "package.pyz")
+        for missing in (
+            "skills/dev-audit/scripts/audit.py",
+            "skills/teach/scripts/assessments.mjs",
+            "skills/teach/assets/quiz.js",
+            "skills/teach/assets/quiz.css",
+        ):
+            data = w.resources()
+            data.pop(missing)
+            with patch.object(w, "resources", return_value=data):
+                with self.assertRaisesRegex(ValueError, Path(missing).name):
+                    build.build(self.root / "package.pyz")
+
+    def test_teach_skill_installed_and_protected(self):
+        w.apply_changes(w.plan(self.root, "init")[1])
+        self.assertEqual(w.plan(self.root, "check")[1], [])
+        for rel in (
+            ".agents/skills/teach/SKILL.md",
+            ".agents/skills/teach/agents/openai.yaml",
+            ".agents/skills/teach/assets/quiz.js",
+            ".agents/skills/teach/assets/quiz.css",
+            ".agents/skills/teach/scripts/assessments.mjs",
+        ):
+            self.assertTrue((self.root / rel).is_file(), rel)
+        quiz = self.root / ".agents/skills/teach/assets/quiz.js"
+        quiz.write_bytes(b"// local edit\n")
+        with self.assertRaisesRegex(ValueError, "quiz.js"):
+            w.plan(self.root, "update")
 
     def test_archive_has_same_payload_as_checkout(self):
         archive = self.root / "package.pyz"
@@ -117,6 +158,11 @@ class ControllerTests(unittest.TestCase):
             self.assertIsNone(z.testzip())
             self.assertIn("skills/dev-audit/scripts/audit.py", z.namelist())
             self.assertIn("skills/dev-audit/references/decision-log-template.tsv", z.namelist())
+            self.assertIn("skills/teach/SKILL.md", z.namelist())
+            self.assertIn("skills/teach/agents/openai.yaml", z.namelist())
+            self.assertIn("skills/teach/assets/quiz.js", z.namelist())
+            self.assertIn("skills/teach/assets/quiz.css", z.namelist())
+            self.assertIn("skills/teach/scripts/assessments.mjs", z.namelist())
             self.assertFalse(any(".dev/" in item or "__pycache__/" in item for item in z.namelist()))
         source = w.payload()
         with patch.object(w, "BASE", archive):

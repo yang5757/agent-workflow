@@ -43,11 +43,28 @@ def resources():
     for folder in ("skills", "project"):
         for file in (BASE / folder).rglob("*"):
             skill_asset = folder == "skills" and (file.parent.name, file.suffix) in {
-                ("scripts", ".py"), ("references", ".tsv"),
+                ("scripts", ".py"), ("scripts", ".mjs"),
+                ("references", ".tsv"),
+                ("assets", ".js"), ("assets", ".css"),
             }
             if file.is_file() and (skill_asset or file.suffix in (".md", ".yaml")):
                 data[file.relative_to(BASE).as_posix()] = file.read_bytes()
     return data
+
+
+def strip_fences(text):
+    out, fence = [], None
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        if fence is None:
+            match = re.match(r"(`{3,})[^`]*$|(~{3,}).*$", stripped)
+            if match:
+                fence = match.group(1) or match.group(2)
+                continue
+            out.append(line)
+        elif stripped.startswith(fence[0] * len(fence)) and not stripped.strip(fence[0] + " \t"):
+            fence = None
+    return "\n".join(out)
 
 
 def payload():
@@ -66,6 +83,7 @@ def payload():
     files = {**core, **seeds}
     require(".agents/skills/poteto-mode/SKILL.md" in core
             and ".agents/skills/dev-mode/SKILL.md" in core
+            and ".agents/skills/teach/SKILL.md" in core
             and ".agents/workflow.yaml" in seeds,
             "工作流包缺少入口或配置")
     for rel, raw in files.items():
@@ -77,7 +95,7 @@ def payload():
             require(re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name)
                     and text.startswith("---\nname: " + name + "\ndescription: ")
                     and "\n---\n" in text[4:], f"技能元数据错误: {rel}")
-        for link in re.findall(r"\]\(([^)]+)\)", text):
+        for link in re.findall(r"\]\(([^)]+)\)", strip_fences(text)):
             if "://" not in link and not link.startswith("#"):
                 dest = posixpath.normpath(posixpath.join(posixpath.dirname(rel), link.split("#")[0]))
                 require(dest in files, f"无效引用: {rel} -> {link}")
@@ -115,7 +133,9 @@ def read_lock(raw):
     files = data.get("files")
     require(isinstance(files, dict) and ENTRY in files, "安装清单缺少文件记录")
     for path, value in files.items():
-        require((path == ENTRY or path.startswith((".agents/skills/dev-", ".agents/skills/poteto-mode/")))
+        require((path == ENTRY or path.startswith((
+                ".agents/skills/dev-", ".agents/skills/poteto-mode/", ".agents/skills/teach/",
+        )))
                 and isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value),
                 f"安装清单异常: {path}")
     return data["version"], files

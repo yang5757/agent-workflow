@@ -2,9 +2,9 @@
 
 一套随项目分发的 AI 开发规范。每个项目独立保存规则、任务流程、技能与交接记录。安装器仅依赖 Python 3.10+ 标准库，支持新建空目录和已有项目，无需联网、管理员权限或 Git。安装后阅读规范不需要 Python，也不依赖本仓库。
 
-## v1.1.0 主控
+## 主控与内置技能
 
-[poteto-mode](skills/poteto-mode/SKILL.md) 根据目标选择 [16 种任务流程](skills/poteto-mode/references/task-routing.md)，按需读取 [20 条工程原则](skills/poteto-mode/principles/index.md)，跟踪步骤、验收与交接。13 个主控及专项技能外，保留第 14 个入口 `dev-mode` 兼容旧调用。原有 6 个流程路径和原则索引都能继续访问。
+[poteto-mode](skills/poteto-mode/SKILL.md) 根据目标选择 [16 种任务流程](skills/poteto-mode/references/task-routing.md)，按需读取 [20 条工程原则](skills/poteto-mode/principles/index.md)，跟踪步骤、验收与交接。13 个主控及专项技能外，保留 `dev-mode` 兼容旧调用，并附带独立的显式学习技能 [teach](skills/teach/SKILL.md)（仅在用户显式调用 `/teach` 或点名时触发，不接入 `poteto-mode` 路由）。原有 6 个流程路径和原则索引都能继续访问。
 
 - 日常开发直接提出需求。指定“用 poteto-mode 严格模式修复这个问题，先复现再验证”可为单次任务提高检查强度。
 - 只要计划时说明“先给迁移计划，不改文件”。接手时可说“核对交接记录与当前代码，继续上次未完成的步骤”。
@@ -58,7 +58,7 @@ python "$wf" check .
 | 安装后的位置 | 归属和更新行为 |
 |---|---|
 | `AGENTS.md` | 安装时保留原文并追加标记段。项目约定写在 `agent-workflow:begin` 与 `agent-workflow:end` 标记之外。采用 UTF-8，兼容 BOM 和 CRLF |
-| `.agents/skills/poteto-mode/` 与 `.agents/skills/dev-*/` | 由 [通用技能](skills) 中列出的文件管理。自定义技能请用不同名字新建同级目录 |
+| `.agents/skills/poteto-mode/`、`.agents/skills/dev-*/` 与 `.agents/skills/teach/` | 由 [通用技能](skills) 中列出的文件管理。自定义技能请用不同名字新建同级目录 |
 | `.agents/workflow.yaml` | 项目选项与命令。默认按需审查、按需测试先行、只建议经验沉淀 |
 | `.agents/memory/` | 项目背景、架构、决策和经验，优先链接已有文档 |
 | `.agents/tasks/` | 跨会话任务及交接记录。多人开发按任务或分支分段 |
@@ -115,10 +115,11 @@ python "$wf" check .
 | [深审](skills/dev-interrogate/SKILL.md)、[精简](skills/dev-deslop/SKILL.md)、[审计](skills/dev-audit/SKILL.md) | 反例复核、清理本次差异和结构化记录 |
 | [设计](skills/dev-architect/SKILL.md)、[测试先行](skills/dev-tdd/SKILL.md)、[审查](skills/dev-review/SKILL.md)、[验证](skills/dev-verify/SKILL.md) | 实现前后的可执行检查 |
 | [复盘](skills/dev-reflect/SKILL.md)、[交接](skills/dev-handoff/SKILL.md) | 经验去重与跨会话恢复 |
+| [教学](skills/teach/SKILL.md) | 独立显式技能，引导多会话学习、测验与进度记录（不接入 `poteto-mode` 路由） |
 | [project/](project) | 项目可编辑文件的首次安装模板 |
 | [workflow.py](workflow.py)、[build.py](build.py) | 安装逻辑与便携包构建 |
 
-修改通用内容后更新 [VERSION](VERSION) 的三段数字，运行以下命令。技能名称使用小写英文、数字和短横线。技能目录与 name 一致，元数据开头依次为 name 和 description。模板里的链接以安装后的目录结构为准。发布包收集 skills 和 project 下的 Markdown 与 YAML、技能 scripts 下的 Python、references 下的 TSV，以及入口、版本和安装器。另见 [行为验证样例](tests/scenarios.md)。
+修改通用内容后更新 [VERSION](VERSION) 的三段数字，运行以下命令。技能名称使用小写英文、数字和短横线。技能目录与 name 一致，元数据开头依次为 name 和 description。模板里的链接以安装后的目录结构为准。发布包收集 skills 和 project 下的 Markdown 与 YAML、技能 scripts 下的 `.py`/`.mjs`、references 下的 `.tsv`、assets 下的 `.js`/`.css`，以及入口、版本和安装器。另见 [行为验证样例](tests/scenarios.md)。
 
 ```powershell
 python -m unittest discover -s tests -v

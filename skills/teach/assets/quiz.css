@@ -1,0 +1,57 @@
+#teach-quiz {
+  --quiz-line: color-mix(in srgb, currentColor 24%, transparent);
+  --quiz-tint: color-mix(in srgb, currentColor 6%, transparent);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#teach-quiz :is(fieldset, section) {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  min-inline-size: 0;
+  border: 1px solid var(--quiz-line);
+  border-radius: .75rem;
+  break-inside: avoid;
+}
+#teach-quiz legend {
+  padding-inline: .35rem;
+  font-weight: 650;
+  max-width: 95%;
+}
+#teach-quiz button {
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--quiz-line);
+  border-radius: .45rem;
+  min-height: 2.75rem;
+  margin: .25rem .5rem .25rem 0;
+  padding: .45rem .85rem;
+  cursor: pointer;
+}
+#teach-quiz div button {
+  display: block;
+  width: 100%;
+  text-align: start;
+}
+#teach-quiz button:enabled:is(:hover, :focus-visible) {
+  background: var(--quiz-tint);
+  border-color: currentColor;
+}
+#teach-quiz button:disabled {
+  cursor: default;
+  opacity: .65;
+}
+#teach-quiz p:empty { margin: 0; }
+#teach-quiz p[role="status"]:not(:empty), #teach-quiz section {
+  padding: .85rem;
+  background: var(--quiz-tint);
+}
+#teach-quiz textarea {
+  display: block;
+  width: 100%;
+  height: 9rem;
+}
+@media print {
+  #teach-quiz :is(fieldset, section) > button { display: none; }
+  #teach-quiz div button { opacity: 1; }
+}
